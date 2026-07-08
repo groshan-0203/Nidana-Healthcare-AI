@@ -1,0 +1,21 @@
+{
+  "name": "nidana-ai-command-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hackathon prototype: voice-first AI command center for public clinics.",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve .",
+    "zip": "node -e \"console.log('Use the provided zip from ChatGPT or zip the folder manually.')\""
+  },
+  "keywords": [
+    "healthcare",
+    "public-clinic",
+    "hackathon",
+    "gemini",
+    "dashboard"
+  ],
+  "author": "Nidana.AI Hackathon Team",
+  "license": "MIT",
+  "devDependencies": {}
+}

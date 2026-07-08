@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nidana.AI — Voice-first AI Command Center for Public Clinics</title>
+  <meta name="description" content="Nidana.AI converts nurse voice/text notes into structured clinic operations data with human review before save." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --paper: #F1F3EE;
+  --card: #FFFFFF;
+  --ink: #15241F;
+  --ink-soft: #51635A;
+  --teal: #2F6F5E;
+  --teal-deep: #123D33;
+  --teal-dark: #0E2420;
+  --green: #4CAF7D;
+  --amber: #C98A2C;
+  --red: #B23A32;
+  --line: #C7D0C8;
+  --muted: #E7ECE7;
+  --shadow: 0 20px 60px rgba(21, 36, 31, 0.10);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 28px;
+  background: var(--teal-dark);
+  color: white;
+  overflow-y: auto;
+}
+
+.brand-block { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+.brand-mark {
+  width: 46px; height: 46px; border-radius: 16px;
+  display: grid; place-items: center;
+  background: var(--green);
+  color: white;
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+}
+.brand-block h1 { margin: 0; font-family: Archivo, sans-serif; font-size: 26px; letter-spacing: -0.02em; }
+.brand-block p { margin: 0; color: #b7cec5; font-size: 13px; }
+
+.safety-banner {
+  border: 1px solid #35695d;
+  background: rgba(255,255,255,0.07);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+.safety-banner strong { display: block; color: white; }
+.safety-banner span { color: #cfe2da; font-size: 13px; }
+
+.nav-list { display: grid; gap: 8px; margin-bottom: 24px; }
+.nav-list a {
+  color: #d7e7e0;
+  text-decoration: none;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.nav-list a:hover, .nav-list a.active { background: rgba(255,255,255,0.10); color: #fff; }
+
+.mini-card {
+  border: 1px solid #35695d;
+  border-radius: 18px;
+  padding: 16px;
+  margin: 24px 0;
+  color: #cfe2da;
+}
+.mini-card p { margin: 8px 0 0; font-size: 13px; }
+
+.main-content { padding: 32px; max-width: 1380px; width: 100%; margin: 0 auto; }
+.hero-card, .panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+.hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 400px;
+  gap: 28px;
+  padding: 34px;
+  margin-bottom: 24px;
+}
+.eyebrow, .mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 11px;
+  color: var(--teal);
+  font-weight: 600;
+}
+.hero-card h2 {
+  margin: 8px 0 14px;
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: clamp(34px, 5vw, 62px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  max-width: 780px;
+}
+.hero-card p { margin: 0; max-width: 750px; color: var(--ink-soft); font-size: 17px; }
+.hero-metrics { display: grid; gap: 12px; }
+.hero-metrics div {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.hero-metrics strong { display: block; font-family: Archivo, sans-serif; font-size: 27px; color: var(--teal-deep); }
+.hero-metrics span { color: var(--ink-soft); font-size: 13px; }
+
+.grid { display: grid; gap: 24px; margin-bottom: 24px; }
+.two-col { grid-template-columns: 1fr 1fr; align-items: start; }
+.panel { padding: 26px; }
+.section-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.step-dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--teal);
+  color: white;
+  font-weight: 800;
+  font-family: Archivo, sans-serif;
+  flex: 0 0 auto;
+}
+.section-head h3 { margin: 0; font-family: Archivo, sans-serif; font-size: 25px; line-height: 1.15; }
+.section-head p { margin: 5px 0 0; color: var(--ink-soft); font-size: 14px; }
+
+.field-label { display: block; margin-bottom: 8px; font-weight: 700; }
+textarea, input, select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  padding: 13px 14px;
+  outline: none;
+}
+textarea:focus, input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(47,111,94,0.12); }
+textarea { resize: vertical; min-height: 160px; }
+
+.button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.button-row.compact { margin-top: 10px; }
+.primary-button, .secondary-button, .ghost-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 800;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.primary-button { background: var(--teal-deep); color: #fff; box-shadow: 0 10px 24px rgba(18,61,51,.20); }
+.secondary-button { background: var(--paper); color: var(--teal-deep); border: 1px solid var(--line); }
+.ghost-button { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.22); width: 100%; }
+.main-content .ghost-button { color: var(--teal-deep); border-color: var(--line); width: auto; }
+.primary-button:hover, .secondary-button:hover, .ghost-button:hover { transform: translateY(-1px); }
+.primary-button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.sample-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.sample-row button {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 8px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sample-row button:hover { color: var(--teal-deep); border-color: var(--teal); }
+
+.settings-panel {
+  margin-top: 16px;
+  border: 1px dashed var(--line);
+  background: var(--paper);
+  border-radius: 18px;
+  padding: 16px;
+}
+.settings-panel h4 { margin: 0 0 4px; }
+.settings-panel p { margin: 0 0 12px; color: var(--ink-soft); font-size: 13px; }
+.settings-panel label { display: block; margin: 10px 0 6px; font-weight: 700; font-size: 13px; }
+.hidden { display: none !important; }
+
+.empty-state {
+  border: 1px dashed var(--line);
+  border-radius: 22px;
+  padding: 34px 20px;
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.empty-state h4 { margin: 0; font-size: 19px; color: var(--ink); }
+.empty-state p { margin: 6px 0 0; max-width: 340px; }
+.pulse-line { width: 170px; height: 34px; margin-bottom: 10px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20H84l10-16 15 32 12-16h99' fill='none' stroke='%232F6F5E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+
+.review-form { position: relative; }
+.urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--amber);
+  color: #fff;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: .09em;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.urgency-pill.high { background: var(--red); }
+.urgency-pill.low { background: var(--green); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid label { font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+.form-grid input, .form-grid select { margin-top: 6px; }
+.json-preview {
+  margin-top: 16px;
+  background: #0e2420;
+  border-radius: 18px;
+  padding: 16px;
+  color: #d9eee5;
+  overflow: auto;
+}
+.json-preview .mono { color: #8fd2b9; }
+.json-preview pre { margin: 10px 0 0; font-size: 12px; white-space: pre-wrap; }
+
+.command-center {
+  background: var(--teal-dark);
+  color: #eaf4ee;
+  border-color: #2a5549;
+  margin-bottom: 24px;
+}
+.command-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 22px; }
+.command-head h3 { margin: 7px 0 5px; font-family: Archivo, sans-serif; font-size: 28px; }
+.command-head p { margin: 0; color: #a8c7ba; }
+.live-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 8px; }
+.last-updated { color: #a8c7ba; font-size: 13px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.metric-card {
+  background: #163B33;
+  border: 1px solid #2a5549;
+  border-radius: 22px;
+  padding: 20px;
+  min-height: 260px;
+}
+.metric-card .mono { color: #a7d4c3; }
+.metric-card strong { display: block; font-family: Archivo, sans-serif; font-size: 56px; line-height: 1; margin: 20px 0 4px; color: #fff; }
+.metric-card p { color: #a8c7ba; margin: 0 0 12px; }
+.compact-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 9px; }
+.compact-list li { background: rgba(255,255,255,.06); border-radius: 12px; padding: 9px 10px; color: #e9f5f0; font-size: 13px; }
+.inventory-list { display: grid; gap: 13px; margin-top: 18px; }
+.inventory-item { display: grid; gap: 7px; }
+.inventory-top { display: flex; justify-content: space-between; gap: 10px; color: #e9f5f0; font-size: 13px; }
+.bar { height: 10px; background: #21463D; border-radius: 999px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--green); border-radius: inherit; }
+.bar span.warn { background: var(--amber); }
+.bar span.danger { background: var(--red); }
+.bed-map { margin-top: 18px; display: grid; gap: 18px; }
+.ward-block { display: grid; gap: 9px; }
+.ward-title { color: #a8c7ba; font-size: 12px; font-weight: 700; }
+.bed-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.bed {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 800;
+  border: 1px solid #2a5549;
+  color: #a8c7ba;
+}
+.bed.occupied { background: var(--teal); border-color: var(--teal); color: #fff; }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; color: #a8c7ba; font-size: 12px; }
+.occupied-box, .empty-box { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.occupied-box { background: var(--teal); }
+.empty-box { border: 1px solid #2a5549; }
+.alerts-list { display: grid; gap: 12px; margin-top: 18px; }
+.alert-item { border-left: 4px solid var(--amber); background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px; }
+.alert-item.critical { border-color: var(--red); }
+.alert-item strong { font-size: 14px; margin: 0 0 2px; line-height: 1.2; }
+.alert-item p { font-size: 12px; margin: 0; }
+.no-alerts { color: #a8c7ba; margin-top: 18px; }
+
+.audit-log { display: grid; gap: 12px; }
+.audit-entry { border: 1px solid var(--line); background: var(--paper); border-radius: 18px; padding: 14px; }
+.audit-entry summary { cursor: pointer; font-weight: 800; }
+.audit-entry pre { white-space: pre-wrap; background: white; border-radius: 12px; padding: 12px; overflow: auto; font-size: 12px; }
+
+.future-panel { margin-bottom: 60px; }
+.router-demo {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 1.4fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.router-demo > div:not(.arrow) {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 18px;
+}
+.router-demo strong { display: block; font-family: Archivo, sans-serif; font-size: 48px; color: var(--teal-deep); line-height: 1; margin-top: 18px; }
+.router-demo p { margin: 5px 0 0; color: var(--ink-soft); }
+.router-demo .arrow { display: grid; place-items: center; font-size: 34px; color: var(--teal); }
+.recommendation { font-weight: 800; color: var(--teal-deep); }
+
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: var(--teal-deep);
+  color: white;
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  max-width: 360px;
+  z-index: 10;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1180px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .hero-card { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 780px) {
+  .main-content { padding: 18px; }
+  .two-col { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .command-head { flex-direction: column; }
+  .router-demo { grid-template-columns: 1fr; }
+  .router-demo .arrow { transform: rotate(90deg); }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Nidana AI sidebar">
+      <div class="brand-block">
+        <div class="brand-mark">N</div>
+        <div>
+          <h1>Nidana.AI</h1>
+          <p>PHC Command Center</p>
+        </div>
+      </div>
+
+      <div class="safety-banner">
+        <strong>No diagnosis.</strong>
+        <span>No prescription. Human approval required.</span>
+      </div>
+
+      <nav class="nav-list" aria-label="Sections">
+        <a href="#input" class="active">1. Input</a>
+        <a href="#review">2. Review</a>
+        <a href="#dashboard">3. Dashboard</a>
+        <a href="#audit">4. Audit</a>
+        <a href="#future">5. Future scope</a>
+      </nav>
+
+      <div class="mini-card">
+        <span class="mono">Demo sentence</span>
+        <p>“Patient Leela arrived with high fever, gave 2 paracetamol tablets, shifted to General Ward Bed 4.”</p>
+      </div>
+
+      <button id="resetDemo" class="ghost-button" type="button">Reset demo data</button>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero-card">
+        <div>
+          <div class="eyebrow">Build with AI · Code for Communities · Healthcare Track</div>
+          <h2>Voice-first AI Command Center for Public Clinics</h2>
+          <p>Nidana.AI converts a single nurse note into structured clinic operations data — patient queue, medicine stock, bed status and alerts — with a mandatory human review before anything saves.</p>
+        </div>
+        <div class="hero-metrics" aria-label="Impact metrics">
+          <div><strong>3 forms</strong><span>→ 1 sentence</span></div>
+          <div><strong>~10 min</strong><span>→ ~10 sec</span></div>
+          <div><strong>0</strong><span>AI medical decisions</span></div>
+        </div>
+      </section>
+
+      <section id="input" class="grid two-col">
+        <div class="panel input-panel">
+          <div class="section-head">
+            <span class="step-dot">1</span>
+            <div>
+              <h3>Speak or type one clinic note</h3>
+              <p>Use text for reliability. Voice is included as a stretch demo when the browser supports speech recognition.</p>
+            </div>
+          </div>
+
+          <label class="field-label" for="noteInput">Nurse note</label>
+          <textarea id="noteInput" spellcheck="true" rows="8">Patient Leela arrived with high fever, gave 2 paracetamol tablets, shifted to General Ward Bed 4.</textarea>
+
+          <div class="button-row">
+            <button id="parseNote" class="primary-button" type="button">Parse note</button>
+            <button id="voiceButton" class="secondary-button" type="button">🎙️ Start voice</button>
+            <button id="settingsToggle" class="secondary-button" type="button">API settings</button>
+          </div>
+
+          <div class="sample-row" aria-label="Sample notes">
+            <button data-sample="Patient Leela arrived with high fever, gave 2 paracetamol tablets, shifted to General Ward Bed 4.">Leela fever</button>
+            <button data-sample="Patient Raju came with breathlessness and chest pain, gave 1 ORS sachet, shifted to Emergency Bed 2.">High urgency</button>
+            <button data-sample="Patient Amma reported vomiting and weakness, gave 3 ORS sachets, shifted to Observation Bed 1.">ORS stock</button>
+          </div>
+
+          <div id="settingsPanel" class="settings-panel hidden">
+            <h4>Optional Gemini parser</h4>
+            <p>This prototype works without keys using a deterministic fallback parser. Add your Gemini API key only during demo if you want a live LLM extraction. Do not commit real keys to GitHub.</p>
+            <label for="apiKeyInput">Gemini API key</label>
+            <input id="apiKeyInput" type="password" placeholder="Paste key for local demo only" />
+            <label for="modelInput">Model name</label>
+            <input id="modelInput" type="text" value="gemini-2.5-flash" />
+            <div class="button-row compact">
+              <button id="saveApiKey" class="secondary-button" type="button">Save locally</button>
+              <button id="clearApiKey" class="ghost-button" type="button">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="review" class="panel review-panel">
+          <div class="section-head">
+            <span class="step-dot">2</span>
+            <div>
+              <h3>Human review before save</h3>
+              <p>Every extracted field is editable. Nothing updates the dashboard until staff confirm.</p>
+            </div>
+          </div>
+
+          <div id="emptyReview" class="empty-state">
+            <div class="pulse-line" aria-hidden="true"></div>
+            <h4>No parsed note yet</h4>
+            <p>Click “Parse note” to see the AI/structured output card.</p>
+          </div>
+
+          <form id="reviewForm" class="review-form hidden">
+            <div class="urgency-pill" id="urgencyBadge">MODERATE</div>
+            <div class="form-grid">
+              <label>Patient name<input id="patientName" type="text" /></label>
+              <label>Symptoms<input id="symptoms" type="text" /></label>
+              <label>Medicine used<input id="medicineUsed" type="text" /></label>
+              <label>Quantity used<input id="quantityUsed" type="number" min="0" step="1" /></label>
+              <label>Ward<input id="ward" type="text" /></label>
+              <label>Bed ID<input id="bedId" type="text" /></label>
+              <label>Urgency
+                <select id="urgency">
+                  <option value="low">low</option>
+                  <option value="moderate">moderate</option>
+                  <option value="high">high</option>
+                </select>
+              </label>
+            </div>
+            <div class="json-preview">
+              <span class="mono">Parsed JSON preview</span>
+              <pre id="jsonPreview"></pre>
+            </div>
+            <div class="button-row">
+              <button class="primary-button" type="submit">Confirm and save</button>
+              <button id="cancelReview" class="secondary-button" type="button">Clear review</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="dashboard" class="panel command-center">
+        <div class="command-head">
+          <div>
+            <span class="mono live-dot">LIVE</span>
+            <h3>Nidana.AI — PHC Command Center</h3>
+            <p>Queue, inventory, beds and alerts update only after human confirmation.</p>
+          </div>
+          <div class="last-updated">Last updated: <span id="lastUpdated">Not yet saved</span></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="metric-card">
+            <span class="mono">Patient queue</span>
+            <strong id="queueCount">0</strong>
+            <p>waiting/recorded today</p>
+            <ul id="queueList" class="compact-list"></ul>
+          </article>
+
+          <article class="metric-card">
+            <span class="mono">Medicine inventory</span>
+            <div id="inventoryList" class="inventory-list"></div>
+          </article>
+
+          <article class="metric-card">
+            <span class="mono">Bed occupancy</span>
+            <div id="bedMap" class="bed-map"></div>
+            <div class="legend"><span class="occupied-box"></span>Occupied <span class="empty-box"></span>Empty</div>
+          </article>
+
+          <article class="metric-card alerts-card">
+            <span class="mono">Alerts</span>
+            <div id="alertsList" class="alerts-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="audit" class="panel audit-panel">
+        <div class="section-head">
+          <span class="step-dot">4</span>
+          <div>
+            <h3>Audit log</h3>
+            <p>Stores timestamp, raw note and final reviewed data for transparency.</p>
+          </div>
+        </div>
+        <div id="auditLog" class="audit-log"></div>
+      </section>
+
+      <section id="future" class="panel future-panel">
+        <div class="section-head">
+          <span class="step-dot">5</span>
+          <div>
+            <h3>Future scope: cross-clinic resource routing</h3>
+            <p>This is intentionally simulated for the hackathon MVP, not claimed as live-built.</p>
+          </div>
+        </div>
+        <div class="router-demo">
+          <div><span class="mono">Clinic A</span><strong>40</strong><p>Paracetamol units</p></div>
+          <div class="arrow">→</div>
+          <div><span class="mono">Clinic B</span><strong>2</strong><p>Paracetamol units</p></div>
+          <div class="recommendation">Recommend human-approved transfer from Clinic A to Clinic B.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+const STORAGE_KEY = "nidana-ai-demo-state-v1";
+const SETTINGS_KEY = "nidana-ai-settings-v1";
+
+const DEFAULT_STATE = {
+  queue: [],
+  inventory: {
+    Paracetamol: { current: 5, max: 50, threshold: 4 },
+    "ORS Sachets": { current: 46, max: 60, threshold: 8 },
+    Bandages: { current: 18, max: 40, threshold: 8 },
+    Amoxicillin: { current: 14, max: 30, threshold: 5 },
+    "Cough Syrup": { current: 10, max: 20, threshold: 4 }
+  },
+  beds: {
+    "General Ward": {
+      "Bed 1": "occupied",
+      "Bed 2": "empty",
+      "Bed 3": "occupied",
+      "Bed 4": "empty",
+      "Bed 5": "empty",
+      "Bed 6": "empty"
+    },
+    Emergency: {
+      "Bed 1": "empty",
+      "Bed 2": "empty"
+    },
+    Observation: {
+      "Bed 1": "empty",
+      "Bed 2": "occupied",
+      "Bed 3": "empty"
+    },
+    Isolation: {
+      "Bed 1": "empty",
+      "Bed 2": "occupied",
+      "Bed 3": "empty"
+    }
+  },
+  alerts: [],
+  auditLog: [],
+  lastUpdated: null
+};
+
+let state = loadState();
+let currentParsed = null;
+
+const el = (id) => document.getElementById(id);
+
+const els = {
+  noteInput: el("noteInput"),
+  parseNote: el("parseNote"),
+  voiceButton: el("voiceButton"),
+  settingsToggle: el("settingsToggle"),
+  settingsPanel: el("settingsPanel"),
+  apiKeyInput: el("apiKeyInput"),
+  modelInput: el("modelInput"),
+  saveApiKey: el("saveApiKey"),
+  clearApiKey: el("clearApiKey"),
+  resetDemo: el("resetDemo"),
+  emptyReview: el("emptyReview"),
+  reviewForm: el("reviewForm"),
+  patientName: el("patientName"),
+  symptoms: el("symptoms"),
+  medicineUsed: el("medicineUsed"),
+  quantityUsed: el("quantityUsed"),
+  ward: el("ward"),
+  bedId: el("bedId"),
+  urgency: el("urgency"),
+  urgencyBadge: el("urgencyBadge"),
+  jsonPreview: el("jsonPreview"),
+  cancelReview: el("cancelReview"),
+  queueCount: el("queueCount"),
+  queueList: el("queueList"),
+  inventoryList: el("inventoryList"),
+  bedMap: el("bedMap"),
+  alertsList: el("alertsList"),
+  auditLog: el("auditLog"),
+  lastUpdated: el("lastUpdated"),
+  toast: el("toast")
+};
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved ? deepMerge(structuredClone(DEFAULT_STATE), saved) : structuredClone(DEFAULT_STATE);
+  } catch {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { apiKey: "", model: "gemini-2.5-flash" };
+  } catch {
+    return { apiKey: "", model: "gemini-2.5-flash" };
+  }
+}
+
+function saveSettings(settings) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function deepMerge(target, source) {
+  Object.keys(source || {}).forEach((key) => {
+    if (source[key] && typeof source[key] === "object" && !Array.isArray(source[key])) {
+      target[key] = deepMerge(target[key] || {}, source[key]);
+    } else {
+      target[key] = source[key];
+    }
+  });
+  return target;
+}
+
+function normalizeMedicine(name) {
+  const raw = (name || "").toLowerCase();
+  if (raw.includes("paracetamol")) return "Paracetamol";
+  if (raw.includes("ors")) return "ORS Sachets";
+  if (raw.includes("bandage")) return "Bandages";
+  if (raw.includes("amoxicillin")) return "Amoxicillin";
+  if (raw.includes("cough")) return "Cough Syrup";
+  return titleCase(name || "Unknown");
+}
+
+function titleCase(value) {
+  return String(value || "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function parseNumberFromText(note, medicine) {
+  const text = note.toLowerCase();
+  const med = medicine.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const beforeMed = new RegExp(`(?:gave|given|dispensed|used|administered)?\\s*(\\d+)\\s*(?:tablets?|tabs?|units?|sachets?|bottles?)?\\s*${med}`);
+  const afterMed = new RegExp(`${med}\\s*(?:x|×|-)\\s*(\\d+)`);
+  const match = text.match(beforeMed) || text.match(afterMed) || text.match(/x\s*(\d+)/);
+  return match ? Math.max(1, parseInt(match[1], 10)) : 1;
+}
+
+function fallbackParse(note) {
+  const text = note.trim();
+  const lower = text.toLowerCase();
+  const patientMatch = text.match(/patient\s+([A-Za-z][A-Za-z.'-]*)/i) || text.match(/name\s+([A-Za-z][A-Za-z.'-]*)/i);
+  const patientName = patientMatch ? titleCase(patientMatch[1]) : "Unknown Patient";
+
+  const symptomKeywords = [
+    "high fever", "fever", "cough", "cold", "vomiting", "weakness", "chest pain", "breathlessness",
+    "severe bleeding", "bleeding", "dizziness", "headache", "stomach pain", "unconscious", "seizure"
+  ];
+  const symptoms = symptomKeywords.filter(keyword => lower.includes(keyword));
+  const cleanedSymptoms = symptoms.filter((item, index) => !symptoms.some((other, otherIndex) => otherIndex !== index && other.includes(item)));
+
+  const medKeywords = ["paracetamol", "ors", "bandage", "amoxicillin", "cough syrup"];
+  const medHit = medKeywords.find(med => lower.includes(med));
+  const medicine = normalizeMedicine(medHit || "Unknown");
+  const quantity = medHit ? parseNumberFromText(text, medHit) : 0;
+
+  const wardMatch = text.match(/(General Ward|Emergency|Observation|Isolation)/i);
+  const ward = wardMatch ? titleCase(wardMatch[1]) : "General Ward";
+  const bedMatch = text.match(/bed\s*(\d+)/i);
+  const bedId = bedMatch ? `Bed ${bedMatch[1]}` : "Not assigned";
+
+  const highFlags = ["chest pain", "breathlessness", "severe bleeding", "unconscious", "seizure"];
+  const moderateFlags = ["high fever", "vomiting", "weakness", "dizziness"];
+  const urgency = highFlags.some(flag => lower.includes(flag)) ? "high" :
+    moderateFlags.some(flag => lower.includes(flag)) ? "moderate" : "low";
+
+  return {
+    patient_name: patientName,
+    symptoms: cleanedSymptoms.length ? cleanedSymptoms : ["not specified"],
+    medicine_used: medicine,
+    quantity_used: quantity,
+    ward,
+    bed_id: bedId,
+    urgency,
+    requires_human_review: true,
+    source: "fallback-parser"
+  };
+}
+
+async function geminiParse(note) {
+  const settings = loadSettings();
+  if (!settings.apiKey) return null;
+
+  const prompt = `You are a safe healthcare operations parser for a public clinic. Do not diagnose, prescribe, or recommend treatment. Extract only administrative/operational fields from the nurse note. Return STRICT JSON only with these keys: patient_name, symptoms, medicine_used, quantity_used, ward, bed_id, urgency, requires_human_review. urgency must be one of low, moderate, high. requires_human_review must be true. Nurse note: ${JSON.stringify(note)}`;
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.model || "gemini-2.5-flash")}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json" }
+    })
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Gemini API failed: ${response.status} ${errorText.slice(0, 120)}`);
+  }
+
+  const data = await response.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const parsed = JSON.parse(text.replace(/^```json|```$/g, "").trim());
+  return sanitizeParsed({ ...parsed, source: "gemini-api" });
+}
+
+function sanitizeParsed(parsed) {
+  return {
+    patient_name: titleCase(parsed.patient_name || "Unknown Patient"),
+    symptoms: Array.isArray(parsed.symptoms)
+      ? parsed.symptoms.map(String).filter(Boolean)
+      : String(parsed.symptoms || "not specified").split(",").map(s => s.trim()).filter(Boolean),
+    medicine_used: normalizeMedicine(parsed.medicine_used || "Unknown"),
+    quantity_used: Number.isFinite(Number(parsed.quantity_used)) ? Math.max(0, Number(parsed.quantity_used)) : 0,
+    ward: titleCase(parsed.ward || "General Ward"),
+    bed_id: parsed.bed_id || "Not assigned",
+    urgency: ["low", "moderate", "high"].includes(String(parsed.urgency).toLowerCase()) ? String(parsed.urgency).toLowerCase() : "moderate",
+    requires_human_review: true,
+    source: parsed.source || "parser"
+  };
+}
+
+function showParsed(parsed) {
+  currentParsed = sanitizeParsed(parsed);
+  els.emptyReview.classList.add("hidden");
+  els.reviewForm.classList.remove("hidden");
+  els.patientName.value = currentParsed.patient_name;
+  els.symptoms.value = currentParsed.symptoms.join(", ");
+  els.medicineUsed.value = currentParsed.medicine_used;
+  els.quantityUsed.value = currentParsed.quantity_used;
+  els.ward.value = currentParsed.ward;
+  els.bedId.value = currentParsed.bed_id;
+  els.urgency.value = currentParsed.urgency;
+  updateJsonPreview();
+  els.reviewForm.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function getReviewedData() {
+  return sanitizeParsed({
+    patient_name: els.patientName.value,
+    symptoms: els.symptoms.value.split(",").map(item => item.trim()).filter(Boolean),
+    medicine_used: els.medicineUsed.value,
+    quantity_used: Number(els.quantityUsed.value || 0),
+    ward: els.ward.value,
+    bed_id: els.bedId.value,
+    urgency: els.urgency.value,
+    requires_human_review: true,
+    source: currentParsed?.source || "reviewed"
+  });
+}
+
+function updateJsonPreview() {
+  const data = getReviewedData();
+  els.jsonPreview.textContent = JSON.stringify(data, null, 2);
+  els.urgencyBadge.textContent = data.urgency.toUpperCase();
+  els.urgencyBadge.classList.remove("low", "high");
+  if (data.urgency === "low") els.urgencyBadge.classList.add("low");
+  if (data.urgency === "high") els.urgencyBadge.classList.add("high");
+}
+
+function confirmSave(event) {
+  event.preventDefault();
+  const reviewed = getReviewedData();
+  const rawNote = els.noteInput.value.trim();
+  const timestamp = new Date().toISOString();
+
+  state.queue.unshift({
+    patient_name: reviewed.patient_name,
+    ward: reviewed.ward,
+    bed_id: reviewed.bed_id,
+    urgency: reviewed.urgency,
+    timestamp
+  });
+
+  const med = normalizeMedicine(reviewed.medicine_used);
+  if (!state.inventory[med]) state.inventory[med] = { current: 20, max: 30, threshold: 5 };
+  state.inventory[med].current = Math.max(0, state.inventory[med].current - reviewed.quantity_used);
+
+  if (!state.beds[reviewed.ward]) state.beds[reviewed.ward] = {};
+  if (reviewed.bed_id && reviewed.bed_id.toLowerCase() !== "not assigned") {
+    state.beds[reviewed.ward][reviewed.bed_id] = "occupied";
+  }
+
+  const alerts = buildAlerts(reviewed);
+  state.alerts = [...alerts, ...state.alerts].slice(0, 8);
+  state.auditLog.unshift({ timestamp, rawNote, reviewedData: reviewed, originalParsed: currentParsed });
+  state.lastUpdated = timestamp;
+
+  saveState();
+  clearReview();
+  render();
+  showToast("Saved after human confirmation. Dashboard updated live.");
+}
+
+function buildAlerts(reviewed) {
+  const alerts = [];
+  const med = normalizeMedicine(reviewed.medicine_used);
+  const stock = state.inventory[med];
+  if (stock && stock.current <= stock.threshold) {
+    alerts.push({
+      type: stock.current <= Math.ceil(stock.threshold / 2) ? "critical" : "warning",
+      title: `${med} stock low`,
+      message: `${stock.current} units left — reorder or transfer review suggested.`,
+      timestamp: new Date().toISOString()
+    });
+  }
+  if (reviewed.urgency === "high") {
+    alerts.push({
+      type: "critical",
+      title: `High urgency language flagged`,
+      message: `${reviewed.patient_name} requires staff attention. AI has not diagnosed or recommended treatment.`,
+      timestamp: new Date().toISOString()
+    });
+  }
+  if (reviewed.bed_id && reviewed.bed_id.toLowerCase() !== "not assigned") {
+    alerts.push({
+      type: "warning",
+      title: `${reviewed.bed_id} status updated`,
+      message: `${reviewed.ward} ${reviewed.bed_id} marked occupied after review.`,
+      timestamp: new Date().toISOString()
+    });
+  }
+  return alerts;
+}
+
+function clearReview() {
+  currentParsed = null;
+  els.reviewForm.reset();
+  els.reviewForm.classList.add("hidden");
+  els.emptyReview.classList.remove("hidden");
+}
+
+function render() {
+  renderQueue();
+  renderInventory();
+  renderBeds();
+  renderAlerts();
+  renderAudit();
+  els.lastUpdated.textContent = state.lastUpdated ? new Date(state.lastUpdated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Not yet saved";
+}
+
+function renderQueue() {
+  els.queueCount.textContent = state.queue.length;
+  els.queueList.innerHTML = state.queue.slice(0, 4).map(item => `
+    <li><strong>${escapeHtml(item.patient_name)}</strong> — ${escapeHtml(item.ward)} ${escapeHtml(item.bed_id)}<br><span class="mono">${escapeHtml(item.urgency)}</span></li>
+  `).join("") || `<li>No patients recorded yet.</li>`;
+}
+
+function renderInventory() {
+  els.inventoryList.innerHTML = Object.entries(state.inventory).map(([name, item]) => {
+    const percent = Math.max(0, Math.min(100, (item.current / item.max) * 100));
+    const cls = item.current <= Math.ceil(item.threshold / 2) ? "danger" : item.current <= item.threshold ? "warn" : "";
+    return `
+      <div class="inventory-item">
+        <div class="inventory-top"><span>${escapeHtml(name)}</span><strong>${item.current} left</strong></div>
+        <div class="bar"><span class="${cls}" style="width:${percent}%"></span></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderBeds() {
+  els.bedMap.innerHTML = Object.entries(state.beds).map(([ward, beds]) => `
+    <div class="ward-block">
+      <div class="ward-title">${escapeHtml(ward).toUpperCase()}</div>
+      <div class="bed-row">
+        ${Object.entries(beds).map(([bed, status]) => `<div class="bed ${status === "occupied" ? "occupied" : ""}" title="${escapeHtml(ward)} ${escapeHtml(bed)}: ${escapeHtml(status)}">${escapeHtml(bed.replace("Bed ", "B"))}</div>`).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderAlerts() {
+  els.alertsList.innerHTML = state.alerts.length ? state.alerts.slice(0, 5).map(alert => `
+    <div class="alert-item ${alert.type === "critical" ? "critical" : ""}">
+      <strong>${escapeHtml(alert.title)}</strong>
+      <p>${escapeHtml(alert.message)}</p>
+    </div>
+  `).join("") : `<p class="no-alerts">No alerts yet. Low stock and high-urgency language appear here after confirmation.</p>`;
+}
+
+function renderAudit() {
+  els.auditLog.innerHTML = state.auditLog.length ? state.auditLog.slice(0, 6).map((entry, index) => `
+    <details class="audit-entry" ${index === 0 ? "open" : ""}>
+      <summary>${escapeHtml(entry.reviewedData.patient_name)} · ${new Date(entry.timestamp).toLocaleString()}</summary>
+      <p><strong>Raw note:</strong> ${escapeHtml(entry.rawNote)}</p>
+      <pre>${escapeHtml(JSON.stringify(entry.reviewedData, null, 2))}</pre>
+    </details>
+  `).join("") : `<div class="empty-state"><h4>No audit entries yet</h4><p>Confirmed notes will appear here.</p></div>`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" }[char]));
+}
+
+function showToast(message) {
+  els.toast.textContent = message;
+  els.toast.classList.add("show");
+  window.clearTimeout(showToast._timer);
+  showToast._timer = window.setTimeout(() => els.toast.classList.remove("show"), 2800);
+}
+
+async function handleParse() {
+  const note = els.noteInput.value.trim();
+  if (!note) {
+    showToast("Please type a nurse note first.");
+    return;
+  }
+  els.parseNote.disabled = true;
+  els.parseNote.textContent = "Parsing...";
+  try {
+    let parsed = null;
+    const settings = loadSettings();
+    if (settings.apiKey) {
+      try {
+        parsed = await geminiParse(note);
+        showToast("Parsed using Gemini API. Please review before saving.");
+      } catch (error) {
+        console.warn(error);
+        parsed = fallbackParse(note);
+        showToast("Gemini failed, so fallback parser was used for demo safety.");
+      }
+    } else {
+      parsed = fallbackParse(note);
+      showToast("Parsed using built-in fallback. Add API key for Gemini demo.");
+    }
+    showParsed(parsed);
+  } finally {
+    els.parseNote.disabled = false;
+    els.parseNote.textContent = "Parse note";
+  }
+}
+
+function setupVoice() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    els.voiceButton.disabled = true;
+    els.voiceButton.textContent = "Voice not supported";
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    els.voiceButton.textContent = "Listening...";
+    showToast("Speak the nurse note now.");
+  };
+  recognition.onresult = (event) => {
+    els.noteInput.value = event.results[0][0].transcript;
+    showToast("Voice captured. Review text, then parse.");
+  };
+  recognition.onerror = () => showToast("Voice capture failed. Please use text input.");
+  recognition.onend = () => els.voiceButton.textContent = "🎙️ Start voice";
+
+  els.voiceButton.addEventListener("click", () => recognition.start());
+}
+
+function init() {
+  const settings = loadSettings();
+  els.apiKeyInput.value = settings.apiKey || "";
+  els.modelInput.value = settings.model || "gemini-2.5-flash";
+
+  els.parseNote.addEventListener("click", handleParse);
+  els.reviewForm.addEventListener("submit", confirmSave);
+  els.cancelReview.addEventListener("click", clearReview);
+  [els.patientName, els.symptoms, els.medicineUsed, els.quantityUsed, els.ward, els.bedId, els.urgency].forEach(input => input.addEventListener("input", updateJsonPreview));
+
+  document.querySelectorAll("[data-sample]").forEach(button => {
+    button.addEventListener("click", () => {
+      els.noteInput.value = button.dataset.sample;
+      showToast("Sample loaded. Click Parse note.");
+    });
+  });
+
+  els.settingsToggle.addEventListener("click", () => els.settingsPanel.classList.toggle("hidden"));
+  els.saveApiKey.addEventListener("click", () => {
+    saveSettings({ apiKey: els.apiKeyInput.value.trim(), model: els.modelInput.value.trim() || "gemini-2.5-flash" });
+    showToast("API settings saved locally in this browser only.");
+  });
+  els.clearApiKey.addEventListener("click", () => {
+    saveSettings({ apiKey: "", model: "gemini-2.5-flash" });
+    els.apiKeyInput.value = "";
+    els.modelInput.value = "gemini-2.5-flash";
+    showToast("API key cleared.");
+  });
+  els.resetDemo.addEventListener("click", () => {
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    clearReview();
+    render();
+    showToast("Demo data reset.");
+  });
+
+  setupVoice();
+  render();
+}
+
+init();
+
+</script>
+</body>
+</html>

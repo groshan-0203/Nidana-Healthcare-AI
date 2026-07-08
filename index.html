@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nidana.AI — Voice-first AI Command Center for Public Clinics</title>
+  <meta name="description" content="Nidana.AI converts nurse voice/text notes into structured clinic operations data with human review before save." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Nidana AI sidebar">
+      <div class="brand-block">
+        <div class="brand-mark">N</div>
+        <div>
+          <h1>Nidana.AI</h1>
+          <p>PHC Command Center</p>
+        </div>
+      </div>
+
+      <div class="safety-banner">
+        <strong>No diagnosis.</strong>
+        <span>No prescription. Human approval required.</span>
+      </div>
+
+      <nav class="nav-list" aria-label="Sections">
+        <a href="#input" class="active">1. Input</a>
+        <a href="#review">2. Review</a>
+        <a href="#dashboard">3. Dashboard</a>
+        <a href="#audit">4. Audit</a>
+        <a href="#future">5. Future scope</a>
+      </nav>
+
+      <div class="mini-card">
+        <span class="mono">Demo sentence</span>
+        <p>“Patient Leela arrived with high fever, gave 2 paracetamol tablets, shifted to General Ward Bed 4.”</p>
+      </div>
+
+      <button id="resetDemo" class="ghost-button" type="button">Reset demo data</button>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero-card">
+        <div>
+          <div class="eyebrow">Build with AI · Code for Communities · Healthcare Track</div>
+          <h2>Voice-first AI Command Center for Public Clinics</h2>
+          <p>Nidana.AI converts a single nurse note into structured clinic operations data — patient queue, medicine stock, bed status and alerts — with a mandatory human review before anything saves.</p>
+        </div>
+        <div class="hero-metrics" aria-label="Impact metrics">
+          <div><strong>3 forms</strong><span>→ 1 sentence</span></div>
+          <div><strong>~10 min</strong><span>→ ~10 sec</span></div>
+          <div><strong>0</strong><span>AI medical decisions</span></div>
+        </div>
+      </section>
+
+      <section id="input" class="grid two-col">
+        <div class="panel input-panel">
+          <div class="section-head">
+            <span class="step-dot">1</span>
+            <div>
+              <h3>Speak or type one clinic note</h3>
+              <p>Use text for reliability. Voice is included as a stretch demo when the browser supports speech recognition.</p>
+            </div>
+          </div>
+
+          <label class="field-label" for="noteInput">Nurse note</label>
+          <textarea id="noteInput" spellcheck="true" rows="8">Patient Leela arrived with high fever, gave 2 paracetamol tablets, shifted to General Ward Bed 4.</textarea>
+
+          <div class="button-row">
+            <button id="parseNote" class="primary-button" type="button">Parse note</button>
+            <button id="voiceButton" class="secondary-button" type="button">🎙️ Start voice</button>
+            <button id="settingsToggle" class="secondary-button" type="button">API settings</button>
+          </div>
+
+          <div class="sample-row" aria-label="Sample notes">
+            <button data-sample="Patient Leela arrived with high fever, gave 2 paracetamol tablets, shifted to General Ward Bed 4.">Leela fever</button>
+            <button data-sample="Patient Raju came with breathlessness and chest pain, gave 1 ORS sachet, shifted to Emergency Bed 2.">High urgency</button>
+            <button data-sample="Patient Amma reported vomiting and weakness, gave 3 ORS sachets, shifted to Observation Bed 1.">ORS stock</button>
+          </div>
+
+          <div id="settingsPanel" class="settings-panel hidden">
+            <h4>Optional Gemini parser</h4>
+            <p>This prototype works without keys using a deterministic fallback parser. Add your Gemini API key only during demo if you want a live LLM extraction. Do not commit real keys to GitHub.</p>
+            <label for="apiKeyInput">Gemini API key</label>
+            <input id="apiKeyInput" type="password" placeholder="Paste key for local demo only" />
+            <label for="modelInput">Model name</label>
+            <input id="modelInput" type="text" value="gemini-2.5-flash" />
+            <div class="button-row compact">
+              <button id="saveApiKey" class="secondary-button" type="button">Save locally</button>
+              <button id="clearApiKey" class="ghost-button" type="button">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="review" class="panel review-panel">
+          <div class="section-head">
+            <span class="step-dot">2</span>
+            <div>
+              <h3>Human review before save</h3>
+              <p>Every extracted field is editable. Nothing updates the dashboard until staff confirm.</p>
+            </div>
+          </div>
+
+          <div id="emptyReview" class="empty-state">
+            <div class="pulse-line" aria-hidden="true"></div>
+            <h4>No parsed note yet</h4>
+            <p>Click “Parse note” to see the AI/structured output card.</p>
+          </div>
+
+          <form id="reviewForm" class="review-form hidden">
+            <div class="urgency-pill" id="urgencyBadge">MODERATE</div>
+            <div class="form-grid">
+              <label>Patient name<input id="patientName" type="text" /></label>
+              <label>Symptoms<input id="symptoms" type="text" /></label>
+              <label>Medicine used<input id="medicineUsed" type="text" /></label>
+              <label>Quantity used<input id="quantityUsed" type="number" min="0" step="1" /></label>
+              <label>Ward<input id="ward" type="text" /></label>
+              <label>Bed ID<input id="bedId" type="text" /></label>
+              <label>Urgency
+                <select id="urgency">
+                  <option value="low">low</option>
+                  <option value="moderate">moderate</option>
+                  <option value="high">high</option>
+                </select>
+              </label>
+            </div>
+            <div class="json-preview">
+              <span class="mono">Parsed JSON preview</span>
+              <pre id="jsonPreview"></pre>
+            </div>
+            <div class="button-row">
+              <button class="primary-button" type="submit">Confirm and save</button>
+              <button id="cancelReview" class="secondary-button" type="button">Clear review</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="dashboard" class="panel command-center">
+        <div class="command-head">
+          <div>
+            <span class="mono live-dot">LIVE</span>
+            <h3>Nidana.AI — PHC Command Center</h3>
+            <p>Queue, inventory, beds and alerts update only after human confirmation.</p>
+          </div>
+          <div class="last-updated">Last updated: <span id="lastUpdated">Not yet saved</span></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="metric-card">
+            <span class="mono">Patient queue</span>
+            <strong id="queueCount">0</strong>
+            <p>waiting/recorded today</p>
+            <ul id="queueList" class="compact-list"></ul>
+          </article>
+
+          <article class="metric-card">
+            <span class="mono">Medicine inventory</span>
+            <div id="inventoryList" class="inventory-list"></div>
+          </article>
+
+          <article class="metric-card">
+            <span class="mono">Bed occupancy</span>
+            <div id="bedMap" class="bed-map"></div>
+            <div class="legend"><span class="occupied-box"></span>Occupied <span class="empty-box"></span>Empty</div>
+          </article>
+
+          <article class="metric-card alerts-card">
+            <span class="mono">Alerts</span>
+            <div id="alertsList" class="alerts-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="audit" class="panel audit-panel">
+        <div class="section-head">
+          <span class="step-dot">4</span>
+          <div>
+            <h3>Audit log</h3>
+            <p>Stores timestamp, raw note and final reviewed data for transparency.</p>
+          </div>
+        </div>
+        <div id="auditLog" class="audit-log"></div>
+      </section>
+
+      <section id="future" class="panel future-panel">
+        <div class="section-head">
+          <span class="step-dot">5</span>
+          <div>
+            <h3>Future scope: cross-clinic resource routing</h3>
+            <p>This is intentionally simulated for the hackathon MVP, not claimed as live-built.</p>
+          </div>
+        </div>
+        <div class="router-demo">
+          <div><span class="mono">Clinic A</span><strong>40</strong><p>Paracetamol units</p></div>
+          <div class="arrow">→</div>
+          <div><span class="mono">Clinic B</span><strong>2</strong><p>Paracetamol units</p></div>
+          <div class="recommendation">Recommend human-approved transfer from Clinic A to Clinic B.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
